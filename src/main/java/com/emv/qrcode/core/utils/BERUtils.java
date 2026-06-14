@@ -55,7 +55,7 @@ public final class BERUtils {
    * @return the tag bytes as a new array
    */
   public static final byte[] valueOfTag(final byte[] source, final Integer from) {
-    return Arrays.copyOfRange(source, from, countBytesOfTag(source));
+    return Arrays.copyOfRange(source, from, from + countBytesOfTag(source, from));
   }
 
   /**
@@ -235,7 +235,7 @@ public final class BERUtils {
 
     final Integer countBytesOfTag = countBytesOfTag(source, from);
 
-    if ((source[from + countBytesOfTag] & MAX_BYTE_VALUE) == MAX_BYTE_VALUE) {
+    if ((source[from + countBytesOfTag] & 0xFF) >= MAX_BYTE_VALUE) {
       final int numberOfBytes = source[from + countBytesOfTag] & NUMBER_OF_BYTES_MASK;
 
       if (numberOfBytes > 2) {

@@ -72,6 +72,30 @@ public class BERUtilsTest {
     assertThat(BERUtils.valueOf(new byte[] { 0x00, 0x4F, 0x00 }, 1).length, equalTo(0));
     assertThat(BERUtils.valueOf(new byte[] { 0x00, 0x00, 0x4F, 0x01, 0x00 }, 2).length, equalTo(1));
     assertThat(BERUtils.valueOf(new byte[] { 0x00, 0x00, 0x00, 0x4F, 0x02, 0x00, 0x00 }, 3).length, equalTo(2));
+    byte[] data0x81 = new byte[131];
+    data0x81[0] = 0x4F;
+    data0x81[1] = (byte) 0x81;
+    data0x81[2] = (byte) 0x80;
+    assertThat(BERUtils.valueOf(data0x81).length, equalTo(128));
+    byte[] data0x82 = new byte[260];
+    data0x82[0] = 0x4F;
+    data0x82[1] = (byte) 0x82;
+    data0x82[2] = (byte) 0x01;
+    data0x82[3] = (byte) 0x00;
+    assertThat(BERUtils.valueOf(data0x82).length, equalTo(256));
+    byte[] data0x81WithOffset = new byte[132];
+    data0x81WithOffset[0] = 0x00;
+    data0x81WithOffset[1] = 0x4F;
+    data0x81WithOffset[2] = (byte) 0x81;
+    data0x81WithOffset[3] = (byte) 0x80;
+    assertThat(BERUtils.valueOf(data0x81WithOffset, 1).length, equalTo(128));
+    byte[] data0x82WithOffset = new byte[261];
+    data0x82WithOffset[0] = 0x00;
+    data0x82WithOffset[1] = 0x4F;
+    data0x82WithOffset[2] = (byte) 0x82;
+    data0x82WithOffset[3] = (byte) 0x01;
+    data0x82WithOffset[4] = (byte) 0x00;
+    assertThat(BERUtils.valueOf(data0x82WithOffset, 1).length, equalTo(256));
   }
 
   @Test
@@ -82,6 +106,42 @@ public class BERUtilsTest {
     assertThat(BERUtils.chunk(new byte[] { 0x00, 0x4F, 0x00 }, 1).length, equalTo(2));
     assertThat(BERUtils.chunk(new byte[] { 0x00, 0x00, 0x4F, 0x01, 0x00 }, 2).length, equalTo(3));
     assertThat(BERUtils.chunk(new byte[] { 0x00, 0x00, 0x00, 0x4F, 0x02, 0x00, 0x00 }, 3).length, equalTo(4));
+    byte[] data0x81 = new byte[131];
+    data0x81[0] = 0x4F;
+    data0x81[1] = (byte) 0x81;
+    data0x81[2] = (byte) 0x80;
+    assertThat(BERUtils.chunk(data0x81, 0).length, equalTo(131));
+    byte[] data0x82 = new byte[260];
+    data0x82[0] = 0x4F;
+    data0x82[1] = (byte) 0x82;
+    data0x82[2] = (byte) 0x01;
+    data0x82[3] = (byte) 0x00;
+    assertThat(BERUtils.chunk(data0x82, 0).length, equalTo(260));
+    byte[] data0x81WithOffset = new byte[132];
+    data0x81WithOffset[0] = 0x00;
+    data0x81WithOffset[1] = 0x4F;
+    data0x81WithOffset[2] = (byte) 0x81;
+    data0x81WithOffset[3] = (byte) 0x80;
+    assertThat(BERUtils.chunk(data0x81WithOffset, 1).length, equalTo(131));
+    byte[] data0x82WithOffset = new byte[261];
+    data0x82WithOffset[0] = 0x00;
+    data0x82WithOffset[1] = 0x4F;
+    data0x82WithOffset[2] = (byte) 0x82;
+    data0x82WithOffset[3] = (byte) 0x01;
+    data0x82WithOffset[4] = (byte) 0x00;
+    assertThat(BERUtils.chunk(data0x82WithOffset, 1).length, equalTo(260));
+    byte[] consecutiveTlv = new byte[131 + 4];
+    consecutiveTlv[0] = 0x4F;
+    consecutiveTlv[1] = (byte) 0x81;
+    consecutiveTlv[2] = (byte) 0x80;
+    consecutiveTlv[131] = 0x50;
+    consecutiveTlv[132] = 0x01;
+    consecutiveTlv[133] = 0x02;
+    assertThat(BERUtils.chunk(consecutiveTlv, 0).length, equalTo(131));
+    assertThat(BERUtils.chunk(consecutiveTlv, 131).length, equalTo(3));
+    assertThat(Hex.encodeHexString(BERUtils.valueOfTag(consecutiveTlv, 131), false), equalTo("50"));
+    assertThat(BERUtils.valueOfLength(consecutiveTlv, 131), equalTo(1));
+    assertThat(BERUtils.valueOf(consecutiveTlv, 131)[0], equalTo((byte) 0x02));
   }
 
   @Test
